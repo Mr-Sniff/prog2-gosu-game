@@ -1,4 +1,5 @@
 require 'gosu'
+Gosu.enable_undocumented_retrofication
 require_relative 'player.rb'
 require_relative 'stacker.rb'
 require_relative 'enemy.rb'
@@ -46,7 +47,14 @@ class Spawner
   def update
     if Gosu.milliseconds > @last_spawn+@interval
       @last_spawn = Gosu.milliseconds
-      @enemies << Enemy.new
+      x = rand(1..3)
+      if x == 1
+        @enemies << Enemy.new
+      elsif x == 2
+        @enemies << LaserGate.new
+      else
+        @enemies << LavaPillar.new
+      end
     end
 
     @enemies.each {|e| e.update}

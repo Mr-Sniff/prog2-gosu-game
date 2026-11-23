@@ -33,7 +33,7 @@ class Stacker
   end
 
   def shape(mult, col)
-    Gosu.draw_triangle(@x, @y - 100*mult, col, 
+    Gosu.draw_triangle(@x, @y - 175*mult, col, 
                         @x + 87*mult, @y + 50*mult, col, 
                         @x - 87*mult, @y + 50*mult, col)
   end

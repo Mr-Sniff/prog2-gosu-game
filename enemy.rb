@@ -1,4 +1,5 @@
 require_relative 'stacker.rb'
+require_relative 'trail.rb'
 
 class Enemy < Stacker
   def initialize
@@ -30,4 +31,64 @@ class Enemy < Stacker
     else        [View::WIDTH + margin, rand(-margin..View::HEIGHT + margin)]  # right
     end
   end
+
+  def angle 
+    @move_direction
+  end
+end
+
+
+class LavaPillar < Enemy
+  def initialize
+    super
+    @trail = Trail.new(60)
+  end
+
+  def update
+    super
+    @trail.set_pos(@x, @y)
+    @trail.update
+  end
+
+  def draw
+    @trail.draw
+    super
+  end
+
+  def shape(mult, col)
+    size = 60+(mult*10)
+    Gosu.draw_rect(@x - size/2, @y - size/2, size, size, col)
+  end
+
+  def color(i)
+    hue = (10 + 2*i) % 360
+    Gosu::Color.from_hsv(hue, 5, 0.9)
+  end
+end
+
+class LaserGate < Enemy
+  def initialize
+    super
+  end
+
+  def update
+    super
+  end
+
+  def shape (mult, col)
+    size = 30+(mult*10)
+    Gosu.draw_rect(@x-150 - size/2, @y - size/2, size, size, col)
+    Gosu.draw_rect(@x+150  - size/2, @y - size/2, size, size, col)
+
+    if (mult*15).round%5 == 4
+      Gosu.draw_rect(@x-150  - 6/2, @y - 2/2, 300, 2, Gosu::Color.rgb(255, 0, 0))
+    end
+  end
+
+  def color(i)
+    brightness = i*10+30
+    Gosu::Color.rgb(brightness, brightness ,brightness)
+  end
+  
+
 end
