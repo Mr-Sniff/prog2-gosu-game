@@ -11,6 +11,7 @@ class Enemy < Stacker
     @lifetime = 10000
     @move_direction = rand(0..360)
     @move_direction = Gosu.angle(@x, @y, rand(0..View::WIDTH), rand(0..View::HEIGHT))
+    @collision_radius = 50
   end
 
   def dead?
@@ -42,6 +43,7 @@ class LavaPillar < Enemy
   def initialize
     super
     @trail = Trail.new(60)
+    @collision_radius = 35
   end
 
   def update
@@ -69,6 +71,7 @@ end
 class LaserGate < Enemy
   def initialize
     super
+    @collision_radius = 20
   end
 
   def update

@@ -21,6 +21,8 @@ class Window < Gosu::Window
   def update
     @spawner.update
     @player.update
+
+    close if @player.collides_with_closest?(@spawner.enemies)
   end
   
   def draw
@@ -38,6 +40,8 @@ class Bg
 end
 
 class Spawner
+  attr_reader :enemies
+
   def initialize
     @interval = 1000
     @last_spawn = Gosu.milliseconds

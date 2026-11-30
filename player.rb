@@ -8,6 +8,7 @@ class Player < Stacker
     @move_x = 0
     @move_y = 0
     @facing = 0
+    @collision_radius = 30
   end
 
   def update
@@ -32,6 +33,16 @@ class Player < Stacker
     Gosu::Color.from_hsv(hue, 5, 0.9)
   end
 
+
+  def collides_with_closest?(objects, count = 3)
+    objects.min_by(count) { |object| distance_squared_to(object) }.any? do |object|
+      collides_with?(object)
+    end
+  end
+
+  def distance_squared_to(other)
+    (@x - other.x)**2 + (@y - other.y)**2
+  end
 
   def move
     @move_x -= @spd if Gosu.button_down?(Gosu::KB_A)

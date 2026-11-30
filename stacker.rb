@@ -1,8 +1,22 @@
 class Stacker
+  CIRCLE_SEGMENTS = 48
+
+  attr_reader :x, :y
+  attr_accessor :collision_radius
+
   def initialize
     @x = View::WIDTH/2
     @y = View::HEIGHT/2
     @time_offset = rand(0..5000)
+    @collision_radius = 50
+  end
+
+  def distance_to(other)
+    Math.hypot(@x - other.x, @y - other.y)
+  end
+
+  def collides_with?(other)
+    distance_to(other) < @collision_radius + other.collision_radius
   end
 
   def update
@@ -24,6 +38,24 @@ class Stacker
           shape(mult, col)  
         end
       end
+    end
+
+    draw_collision_circle
+  end
+
+  def draw_collision_circle
+    # Gosu::Color.new(alpha, red, green, blue); alpha 128 = ~50% opacity
+    color = Gosu::Color.new(128, 0, 128, 255)
+
+    CIRCLE_SEGMENTS.times do |i|
+      angle1 = 2 * Math::PI * i / CIRCLE_SEGMENTS
+      angle2 = 2 * Math::PI * (i + 1) / CIRCLE_SEGMENTS
+
+      Gosu.draw_triangle(
+        @x, @y, color,
+        @x + Math.cos(angle1) * @collision_radius, @y + Math.sin(angle1) * @collision_radius, color,
+        @x + Math.cos(angle2) * @collision_radius, @y + Math.sin(angle2) * @collision_radius, color
+      )
     end
   end
 
