@@ -43,7 +43,7 @@ class Stacker
     draw_collision_circle
   end
 
-  def draw_collision_circle
+  def draw_collision_circle(x = @x, y = @y, radius = @collision_radius)
     # Gosu::Color.new(alpha, red, green, blue); alpha 128 = ~50% opacity
     color = Gosu::Color.new(128, 0, 128, 255)
 
@@ -52,9 +52,9 @@ class Stacker
       angle2 = 2 * Math::PI * (i + 1) / CIRCLE_SEGMENTS
 
       Gosu.draw_triangle(
-        @x, @y, color,
-        @x + Math.cos(angle1) * @collision_radius, @y + Math.sin(angle1) * @collision_radius, color,
-        @x + Math.cos(angle2) * @collision_radius, @y + Math.sin(angle2) * @collision_radius, color
+        x, y, color,
+        x + Math.cos(angle1) * radius, y + Math.sin(angle1) * radius, color,
+        x + Math.cos(angle2) * radius, y + Math.sin(angle2) * radius, color
       )
     end
   end

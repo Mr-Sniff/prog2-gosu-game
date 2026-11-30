@@ -34,14 +34,10 @@ class Player < Stacker
   end
 
 
-  def collides_with_closest?(objects, count = 3)
-    objects.min_by(count) { |object| distance_squared_to(object) }.any? do |object|
-      collides_with?(object)
+  def closest_collision(objects, count = 3)
+    objects.min_by(count) { |object| object.distance_to(self) }.find do |object|
+      object.collides_with?(self)
     end
-  end
-
-  def distance_squared_to(other)
-    (@x - other.x)**2 + (@y - other.y)**2
   end
 
   def move

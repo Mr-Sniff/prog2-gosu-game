@@ -72,6 +72,42 @@ class LaserGate < Enemy
   def initialize
     super
     @collision_radius = 20
+    @scored = false
+  end
+
+  def dead?
+    super || @scored
+  end
+
+  def pillar_points
+    rad = angle * Math::PI / 180
+
+    [-95, 95].map do |offset|
+      [@x + offset * Math.cos(rad), @y + offset * Math.sin(rad)]
+    end
+  end
+
+  def distance_to(other)
+    pillar_points.map { |x, y| Math.hypot(other.x - x, other.y - y) }.min
+  end
+
+  def middle?(other)
+    rad = angle * Math::PI / 180
+    dx = other.x - @x
+    dy = other.y - @y
+    local_x = dx * Math.cos(rad) + dy * Math.sin(rad)
+    local_y = -dx * Math.sin(rad) + dy * Math.cos(rad)
+    radius = @collision_radius + other.collision_radius
+
+    local_x.abs < 150 - radius && local_y.abs < radius
+  end
+
+  def score
+    @scored = true
+  end
+
+  def draw_collision_circle
+    pillar_points.each { |x, y| super(x, y) }
   end
 
   def update
@@ -80,11 +116,12 @@ class LaserGate < Enemy
 
   def shape (mult, col)
     size = 30+(mult*10)
-    Gosu.draw_rect(@x-150 - size/2, @y - size/2, size, size, col)
-    Gosu.draw_rect(@x+150  - size/2, @y - size/2, size, size, col)
+    width = 95
+    Gosu.draw_rect(@x-width - size/2, @y - size/2, size, size, col)
+    Gosu.draw_rect(@x+width  - size/2, @y - size/2, size, size, col)
 
     if (mult*15).round%5 == 4
-      Gosu.draw_rect(@x-150  - 6/2, @y - 2/2, 300, 2, Gosu::Color.rgb(255, 0, 0))
+      Gosu.draw_rect(@x-width  - 6/2, @y - 2/2, width*2, 2, Gosu::Color.rgb(0, 255, 0))
     end
   end
 

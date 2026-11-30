@@ -16,19 +16,35 @@ class Window < Gosu::Window
     @player = Player.new
     @spawner = Spawner.new
     @bg = Bg.new
+    @score = 0
+    @font = Gosu::Font.new(30)
   end
   
   def update
     @spawner.update
     @player.update
 
-    close if @player.collides_with_closest?(@spawner.enemies)
+    hit = @player.closest_collision(@spawner.enemies)
+    if hit
+      close
+      return
+    end
+
+    @spawner.enemies.each do |e|
+      if e.is_a?(LaserGate) && e.middle?(@player)
+        @score += 1
+        e.score
+      end
+    end
   end
   
   def draw
     @bg.draw
     @spawner.draw
     @player.draw
+
+    @font.draw_text("Score: #{@score}", 20, 20, 1)
+    @font.draw_text("interval: #{@spawner.interval}", 20, 50, 1)
   end
 end
 
@@ -43,7 +59,7 @@ class Spawner
   attr_reader :enemies
 
   def initialize
-    @interval = 1000
+    @interval = 2000
     @last_spawn = Gosu.milliseconds
     @enemies = []
   end
@@ -52,6 +68,10 @@ class Spawner
     if Gosu.milliseconds > @last_spawn+@interval
       @last_spawn = Gosu.milliseconds
       x = rand(1..3)
+      if @interval > 200
+        @interval -= 50
+
+      end
       if x == 1
         @enemies << Enemy.new
       elsif x == 2
@@ -59,6 +79,10 @@ class Spawner
       else
         @enemies << LavaPillar.new
       end
+    end
+
+    def interval
+      @interval
     end
 
     @enemies.each {|e| e.update}
