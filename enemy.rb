@@ -82,7 +82,7 @@ class LaserGate < Enemy
   def pillar_points
     rad = angle * Math::PI / 180
 
-    [-95, 95].map do |offset|
+    [-110, 110].map do |offset|
       [@x + offset * Math.cos(rad), @y + offset * Math.sin(rad)]
     end
   end
@@ -116,7 +116,7 @@ class LaserGate < Enemy
 
   def shape (mult, col)
     size = 30+(mult*10)
-    width = 95
+    width = 110
     Gosu.draw_rect(@x-width - size/2, @y - size/2, size, size, col)
     Gosu.draw_rect(@x+width  - size/2, @y - size/2, size, size, col)
 
